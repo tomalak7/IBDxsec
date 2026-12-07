@@ -101,7 +101,7 @@ def recoil(mp, mn, me, gV, gA, E0, Enu, Q2):
     """
     term1 = -(E0 / Enu) * (gV**2 + gA**2)
     term2 = - (gV**2 - gA**2) * (Q2 + me**2) / (4 * Enu**2)
-    term3 = ((Q2 + me**2) / (4 * Enu**2) - Q2 / (2 * Enu * E0)) * (gV - gA)**2
+    term3 = ((Q2 + me**2) / (4 * Enu**2) - Q2 / (2 * Enu * E0)) * (gV + gA)**2
     return (mp / np.pi) * (E0 / mn) * (term1 + term2 + term3)
 
 def WM(mp, mn, me, gV, gA, muV, E0, Enu, Q2):
