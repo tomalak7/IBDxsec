@@ -253,8 +253,8 @@ def pions(mpi, mp, mn, me, gV, gA, E_nu, E_e, hc, GF, Vud, alpha, Zpi, c4):
     
     term_a = np.pi * gA**2 * np.arcsin(1/beta) * (np.sqrt(Q2) / E_nu) * gA
     term_b = (2 + beta * np.log(np.abs((beta - 1) / (beta + 1)))) * (c4 + 1/(4 * mn) - 11/12 * gA**2/mn) * (Q2 / E_nu) * gA
-    term_c = - ((1 + 3 * beta**2)/9 - 
-                                          (-5 + beta**4)/(6 * beta) * np.log(np.abs((beta - 1) / (beta + 1))))* (Q2 / (4 * mn* E_nu)) * gA
+    term_c = - ((1 + 3 * beta**2)/9 + 
+                                          (-5 + beta**4)/(6 * beta) * np.log(np.abs((beta - 1) / (beta + 1))))* (Q2 / (4 * mn* E_nu)) * gA * gA * gA
     
     factor2 = term_a + term_b + term_c
     
