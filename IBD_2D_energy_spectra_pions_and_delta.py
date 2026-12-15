@@ -52,7 +52,7 @@ Dependencies:
 - scipy.special.spence
 
 Author: Oleksandr Tomalak
-Date: 24-11-2026
+Date: 15-12-2026
 
 References:
 -----------
@@ -1182,6 +1182,47 @@ def result3D(mp, mn, me, gV, gA, rV2, rA2, muV, Enu, Ee, Egamma, f, hc, GF, Vud,
     
     return prefactor * np.real(sum_couplings + diff_couplings)
     
+def result3Dintegral(mp, mn, me, gV, gA, Enu, Ee, Egamma, hc, GF, Vud, alpha, f_lo, f_hi):
+    pi = np.pi
+    t_lo, t_hi = f_lo**2, f_hi**2
+    df = f_hi - f_lo
+    dt = df * (f_lo + f_hi)
+
+    E0 = ((mn - mp) * (mn + mp) + me**2) / (2 * mn)
+    Eem = Ee + Egamma
+    u = Enu**2 - (Ee - me) * (Ee + me)
+    v = ((mp - mn) + (Enu - Eem)) * ((mp + mn) + (Enu - Eem)) - Egamma**2
+    A = (Eem - me) * (Eem + me)
+    B = -2 * Eem * (Egamma * u + Ee * v) + 2 * me**2 * (v + 2 * Egamma**2)
+
+    def Q(t):
+        U, V = u - t, v - t
+        return (Egamma * U + Ee * V)**2 + me**2 * (4 * Egamma**2 * t - V**2)
+
+    def S(t):
+        return (u - t) * (v - t) + 4 * Egamma * Ee * t  # sigma / rho
+
+    R_lo, R_hi = np.sqrt(Q(t_lo)), np.sqrt(Q(t_hi))
+    R_sum = R_lo + R_hi
+    sqrt_A = np.sqrt(A)
+    # I0, I1, Isigma integrate 1/sqrt(Q), t/sqrt(Q), S/Q^(3/2) over dt.
+    I0 = np.log( (R_sum + sqrt_A * dt)/(R_sum - sqrt_A * dt)) / sqrt_A
+    I1 = (dt * (A * (t_hi + t_lo) + B) / R_sum - B * I0 / 2) / A
+    t_bar = (t_lo * R_hi + t_hi * R_lo) / R_sum
+    J = 2 * dt * R_sum / (R_lo * R_hi * (R_sum - sqrt_A * dt) * (R_sum + sqrt_A * dt))
+    Isigma = I0 / A + J * (S(t_bar) - Q(t_bar) / A)
+
+    # The two integrated coupling coefficients of result3D, each divided by Enu.
+    c_plus = ((Eem**2 + Ee**2) * I0 - Egamma * me**2 * Eem * Isigma
+              - Eem * df / Egamma) / 2
+    c_minus = ((mp * (Enu - Eem) - mn * E0 + me**2) * (Egamma * me**2 * Isigma - Eem * I0) / 4
+               + (((Enu - Ee)**2 * Ee + me**2 * (2 * Egamma - Ee)) * I0 - Ee * I1) / 8
+               + df * ((Enu - Eem) / 4 - ((Enu - Ee)**2 - me**2) / (8 * Egamma)
+                       + (t_lo + f_lo * f_hi + t_hi) / (24 * Egamma))) / Enu
+
+    norm = 10**16 * hc**2 * alpha / pi * GF**2 * Vud**2 * mp / (pi * Enu * Egamma)
+    return norm * ((gV**2 + gA**2) * c_plus + (gV**2 - gA**2) * c_minus)
+    
 def result2Denergy(mp, mn, me, gV, gA, rV2, rA2, muV, Enu, Ee, Egamma, epsilon, hc, GF, Vud, alpha):
     """
     2D distribution in positron energy and photon energy for radiative IBD.
@@ -1224,9 +1265,6 @@ def result2Denergy(mp, mn, me, gV, gA, rV2, rA2, muV, Enu, Ee, Egamma, epsilon, 
     l0 = mp + Enu - Ee
     s = mp**2 + 2 * mp * Enu
 
-    # ------------------------------------------------------------------
-    # Kinematic boundaries (identical to the Mathematica expressions)
-    # ------------------------------------------------------------------
     Ee_lower = ((s * (1 - (2 * epsilon) / mp) - mn**2 + me**2) * (mp + Enu - epsilon)
                 - (Enu + epsilon) * np.sqrt(
                     (s * (1 - (2 * epsilon) / mp) - (mn - me)**2)
@@ -1242,20 +1280,6 @@ def result2Denergy(mp, mn, me, gV, gA, rV2, rA2, muV, Enu, Ee, Egamma, epsilon, 
 
     pe = np.sqrt(Ee**2 - me**2)
 
-    # ------------------------------------------------------------------
-    # The f-integrand: same 3D distribution as used by result3D
-    # ------------------------------------------------------------------
-    def integrand(f):
-        return result3D(mp, mn, me, gV, gA, rV2, rA2, muV, Enu, Ee,
-                        Egamma, f, hc, GF, Vud, alpha)
-
-    def integrate(f_lo, f_hi):
-        """Plain adaptive quad over [f_lo, f_hi]."""
-        if not (f_hi > f_lo):
-            return 0.0
-        val, _ = quad(integrand, f_lo, f_hi, epsabs=1e-15, epsrel=1e-12, limit=200)
-        return val
-
     Eg_low_inel = -Enu + ((mp + 2 * Enu) * (mp + 2 * Enu - 2 * Ee) - mn**2 + me**2) \
                   / (2 * (mp + 2 * Enu - pe - Ee))
     Eg_high_inel = Enu + (mp * (mp - 2 * Ee) - mn**2 + me**2) \
@@ -1263,38 +1287,38 @@ def result2Denergy(mp, mn, me, gV, gA, rV2, rA2, muV, Enu, Ee, Egamma, epsilon, 
 
     # Branch 1
     if (Ee_lower < Ee <= Ee_upper) and (Eg_low_inel < Egamma <= Eg_high_inel):
-        return integrate(Enu - pe,
+        return result3Dintegral(mp, mn, me, gV, gA, Enu, Ee, Egamma, hc, GF, Vud, alpha,Enu - pe,
                          np.sqrt((l0 - Egamma)**2 - mn**2) + Egamma)
 
     # Branch 2
     Eg_2_lo = (1 + (2 * (np.sqrt((l0 - epsilon)**2 - mn**2) - epsilon))
                / (l0 - (np.sqrt((l0 - epsilon)**2 - mn**2) - epsilon))) * epsilon
     if (Ee_lower < Ee <= Ee_upper) and (Eg_2_lo < Egamma <= Eg_low_inel):
-        return integrate(np.sqrt((l0 - Egamma)**2 - mn**2) - Egamma,
+        return result3Dintegral(mp, mn, me, gV, gA, Enu, Ee, Egamma, hc, GF, Vud, alpha,np.sqrt((l0 - Egamma)**2 - mn**2) - Egamma,
                          np.sqrt((l0 - Egamma)**2 - mn**2) + Egamma)
 
     # Branch 3
     if (Ee_lower < Ee <= Ee_upper) and (epsilon < Egamma <= Eg_2_lo):
-        return integrate(np.sqrt((l0 - Egamma)**2 - mn**2) - Egamma,
+        return result3Dintegral(mp, mn, me, gV, gA, Enu, Ee, Egamma, hc, GF, Vud, alpha,np.sqrt((l0 - Egamma)**2 - mn**2) - Egamma,
                          np.sqrt((l0 - epsilon)**2 - mn**2) - epsilon)
 
     # Branch 4
     if (EEelastic_lower < Ee <= Ee_lower) and (Eg_low_inel < Egamma <= Eg_high_inel):
-        return integrate(Enu - pe,
+        return result3Dintegral(mp, mn, me, gV, gA, Enu, Ee, Egamma, hc, GF, Vud, alpha,Enu - pe,
                          np.sqrt((l0 - Egamma)**2 - mn**2) + Egamma)
 
     # Branch 5
     Eg_5_lo = Enu + (mp * (mp - 2 * Ee) - mn**2 + me**2) \
               / (2 * (mp - pe - Ee))
     if (EEelastic_lower < Ee <= Ee_lower) and (Eg_5_lo < Egamma <= Eg_low_inel):
-        return integrate(np.sqrt((l0 - Egamma)**2 - mn**2) - Egamma,
+        return result3Dintegral(mp, mn, me, gV, gA, Enu, Ee, Egamma, hc, GF, Vud, alpha,np.sqrt((l0 - Egamma)**2 - mn**2) - Egamma,
                          np.sqrt((l0 - Egamma)**2 - mn**2) + Egamma)
 
     # Branch 6
     Eg_6_lo = -Enu + ((mp + 2 * Enu) * (mp + 2 * Enu - 2 * Ee) - mn**2 + me**2) \
               / (2 * (mp + 2 * Enu + pe - Ee))
     if (EEelastic_lower < Ee <= Ee_lower) and (Eg_6_lo < Egamma <= Eg_high_inel):
-        return integrate(np.sqrt((l0 - Egamma)**2 - mn**2) - Egamma,
+        return result3Dintegral(mp, mn, me, gV, gA, Enu, Ee, Egamma, hc, GF, Vud, alpha,np.sqrt((l0 - Egamma)**2 - mn**2) - Egamma,
                          Enu + pe)
 
     # Branch 7
@@ -1303,16 +1327,16 @@ def result2Denergy(mp, mn, me, gV, gA, rV2, rA2, muV, Enu, Ee, Egamma, epsilon, 
     Eg_7_hi = Enu + (mp * (mp - 2 * Ee) - mn**2 + me**2) \
               / (2 * (mp + pe - Ee))
     if (me < Ee <= EEelastic_lower) and (Eg_7_lo < Egamma <= Eg_7_hi):
-        return integrate(Enu - pe,
+        return result3Dintegral(mp, mn, me, gV, gA, Enu, Ee, Egamma, hc, GF, Vud, alpha, Enu - pe,
                          np.sqrt((l0 - Egamma)**2 - mn**2) + Egamma)
 
     # Branch 8
     if (me < Ee <= EEelastic_lower) and (Eg_low_inel < Egamma <= Eg_7_lo):
-        return integrate(Enu - pe, Enu + pe)
+        return result3Dintegral(mp, mn, me, gV, gA, Enu, Ee, Egamma, hc, GF, Vud, alpha, Enu - pe, Enu + pe)
 
     # Branch 9
     if (me < Ee <= EEelastic_lower) and (Eg_6_lo < Egamma <= Eg_low_inel):
-        return integrate(np.sqrt((l0 - Egamma)**2 - mn**2) - Egamma,
+        return result3Dintegral(mp, mn, me, gV, gA, Enu, Ee, Egamma, hc, GF, Vud, alpha, np.sqrt((l0 - Egamma)**2 - mn**2) - Egamma,
                          Enu + pe)
 
     return 0.0
