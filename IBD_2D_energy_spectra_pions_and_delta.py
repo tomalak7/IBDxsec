@@ -671,8 +671,11 @@ def resultstatic(mp, mn, me, gV, gA, rV2, rA2, muV, Enu, Ee, epsilon, hc, GF, Vu
     
     prefactor = 1e16 * hc**2 * alpha / np.pi * GF**2 * Vud**2
     main_term = mp / np.pi * np.real(
-        ((gV**2 + gA**2) * Ee / Enu - (me**2 + Q2) / (4 * Enu**2) * (gV**2 - gA**2)) *  delta_1(beta0) - 
-        (me**2 + Q2) / (8 * Enu**2) * (gV**2 - gA**2) * (delta_2(beta0) - delta_1(beta0))
+        (gV**2 + 3 * gA**2) * Ee / (2 * Enu)
+        * delta_1(beta0)
+        +
+        (Ee / (2 * Enu) - (me**2 + Q2) / (4 * Enu**2))
+        * (gV**2 - gA**2) * delta_2(beta0)
     )
     
     return prefactor * main_term
