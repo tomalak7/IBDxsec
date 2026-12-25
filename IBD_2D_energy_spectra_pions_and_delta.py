@@ -30,7 +30,7 @@ Key Functions:
 - delta_2p(...):         Region 2 correction for positron energy spectrum.
 - delta_1(...):          Outer radiative correction of the angular-independent terms.
 - delta_2(...):          Outer radiative correction of the angular-dependent terms.
-- result_EM_static(...): QED radiative correction to electromagnetic energy spectrum with phase-space integration in the static limit.
+- resultstatic(...):     QED radiative correction to angular dependence and total cross section with phase-space integration in the static limit.
 - result_EM(...):        QED radiative correction to electromagnetic energy spectrum.
 - result_elastic(...):   QED radiative correction to positron energy spectrum in elastic kinematics.
 - result_inelastic(...): Positron energy spectrum in inelastic (radiative) kinematics.
@@ -630,9 +630,9 @@ def delta_2(beta):
     
     return term1 + term2 + term3 + term4 + term5 + term6
 
-def result_EM_static(mp, mn, me, gV, gA, rV2, rA2, muV, Enu, Ee, epsilon, hc, GF, Vud, alpha, delta_1, delta_2):
+def resultstatic(mp, mn, me, gV, gA, rV2, rA2, muV, Enu, Ee, epsilon, hc, GF, Vud, alpha, delta_1, delta_2):
     """
-    Radiative correction to electromagnetic energy spectrum with phase-space integration in the static limit.
+    Radiative correction to angular dependence and total cross section with phase-space integration in the static limit.
     Parameters
     ----------
     mp, mn, me : float
@@ -672,7 +672,7 @@ def result_EM_static(mp, mn, me, gV, gA, rV2, rA2, muV, Enu, Ee, epsilon, hc, GF
     prefactor = 1e16 * hc**2 * alpha / np.pi * GF**2 * Vud**2
     main_term = mp / np.pi * np.real(
         ((gV**2 + gA**2) * Ee / Enu - (me**2 + Q2) / (4 * Enu**2) * (gV**2 - gA**2)) *  delta_1(beta0) - 
-        (me**2 + Q2) / (8 * Enu**2) * (gV**2 - gA**2) * (delta_2(beta0) - 3.*delta_1(beta0))
+        (me**2 + Q2) / (8 * Enu**2) * (gV**2 - gA**2) * (delta_2(beta0) - delta_1(beta0))
     )
     
     return prefactor * main_term
@@ -1367,7 +1367,7 @@ def main():
         * The 2D (positron energy and angle) differential cross section in radiative IBD (via result2D)
         * The inelastic positron energy spectrum (via result_inelastic)
         * The QED radiative correction to elastic positron energy spectrum (via result_elastic)
-        * The QED radiative correction to electromagnetic energy spectrum with phase-space integration in the static limit (via result_EM_static)
+        * The QED radiative correction to angular dependence and total cross section with phase-space integration in the static limit (via resultstatic)
         * The QED radiative correction to electromagnetic energy spectrum (via result_EM)       
         * The pion-induced QED contribution to energy spectra (via pions)
         * The delta correction to pion-induced QED contribution to energy spectra (via deltas)
@@ -1378,7 +1378,7 @@ def main():
 
     Note:
         - The function expects all the required calculation functions (result3D, resultLOphoton, result2D, result_inelastic, result_elastic,
-          result_EM_static, result_EM, result_LO, pions, deltas, delta_v, f2, delta_s, delta_2p, delta_2_em, delta_1, delta_2) to be defined in the same module.
+          resultstatic, result_EM, result_LO, pions, deltas, delta_v, f2, delta_s, delta_2p, delta_2_em, delta_1, delta_2) to be defined in the same module.
         - The function does not return any value; it outputs results to standard output.
 
     Example:
@@ -1424,7 +1424,7 @@ def main():
     print(f"Radiative correction to positron energy spectrum, elastic kinematics: {result}")
     result = result_EM(mp, mn, me, gV, gA, rV2, rA2, muV, E_nu, E_e, epsilon, hc, GF, Vud, alpha, delta_v, f2, delta_s, delta_2_em)
     print(f"Radiative correction to electromagnetic energy spectrum: {result}")
-    result = result_EM_static(mp, mn, me, gV, gA, rV2, rA2, muV, E_nu, E_e, epsilon, hc, GF, Vud, alpha, delta_1, delta_2)
+    result = resultstatic(mp, mn, me, gV, gA, rV2, rA2, muV, E_nu, E_e, epsilon, hc, GF, Vud, alpha, delta_1, delta_2)
     print(f"Radiative correction to electromagnetic energy spectrum with phase-space integration in the static limit: {result}")
     result = pions(mpi, mp, mn, me, gV, gA, E_nu, E_e, hc, GF, Vud, alpha, Zpi, c4)
     print(f"Pion-induced QED contribution to cross sections: {result}")
