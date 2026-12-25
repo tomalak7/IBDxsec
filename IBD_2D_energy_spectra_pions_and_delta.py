@@ -767,7 +767,7 @@ def result_EM(mp, mn, me, gV, gA, rV2, rA2, muV, Enu, Ee, epsilon, hc, GF, Vud, 
         1 / beta0 * big_log_term
     )
     
-    term7 = mp / np.pi * me / Enu * (gV**2 + 3 * gA**2) * f2(beta0)
+    term7 = - mp / np.pi * me / Enu * (gV**2 + 3 * gA**2) * f2(beta0)
 
     return prefactor * (term1 + term2 + term3 + term4 + term5 + term6 + term7)
 
@@ -889,7 +889,7 @@ def result_elastic(mp, mn, me, gV, gA, rV2, rA2, muV, Enu, Ee, epsilon, hc, GF, 
         delta_v(beta) + delta_s(beta, me, epsilon) + delta_2p(Enu, Ee, l0, mn, me)
     )
 
-    term13 = pi_inv * me / Enu * (gV**2 + 3 * gA**2) * f2(beta)
+    term13 = - pi_inv * me / Enu * (gV**2 + 3 * gA**2) * f2(beta)
 
     return prefactor * (term1 + term2 + term3 + term4 + term5 + term6 + term7 + term8 + term9 + term10 + term11 + term12 + term13)
 
@@ -1022,7 +1022,7 @@ def resultLOphoton(mp, mn, me, gV, gA, rV2, rA2, muV, Enu, l0, epsilon, hc, GF, 
     
     term3 = ((gV**2 + gA**2) * (1 - E0 / Enu)) * mp / np.pi
     
-    term4 = (alpha / np.pi) * mp / np.pi * me / Enu * (gV**2 + 3 * gA**2) * \
+    term4 = - (alpha / np.pi) * mp / np.pi * me / Enu * (gV**2 + 3 * gA**2) * \
             np.sqrt(1 - beta0**2) / (4 * beta0) * np.log(np.abs((1 + beta0) / (1 - beta0)))
     
     term5 = recoil(mp, mn, me, gV, gA, E0, Enu, Q2)
