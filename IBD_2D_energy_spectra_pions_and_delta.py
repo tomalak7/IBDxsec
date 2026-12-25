@@ -52,7 +52,7 @@ Dependencies:
 - scipy.special.spence
 
 Author: Oleksandr Tomalak
-Date: 15-12-2026
+Date: 25-12-2026
 
 References:
 -----------
@@ -66,7 +66,7 @@ from scipy.special import spence
 def polylog2(z):
     """
     Compute the polylogarithm of order 2 (dilogarithm), PolyLog[2, z].
-    Implemented via the Spence function: PolyLog[2, z] = -spence(1 - z).
+    Implemented via the Spence function: PolyLog[2, z] = spence(1 - z).
     Parameters
     ----------
     z : float or np.ndarray
