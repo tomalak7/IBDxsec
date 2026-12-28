@@ -368,18 +368,18 @@ def delta_gV_Delta_NLO(mpi, h, Delta0, Q2, mn):
     
     Sigma = pion_Sigma(mpi, Delta0, Q2)
     
-    term1 = (betaDelta**2 - gamma**2) * Sigma / gamma
+    term1 = (betaDelta**2 - 2 * gamma**2) * Sigma / gamma
     
-    term2_num = 2 * beta**2 * betaDelta**2 - gamma**2
+    term2_num = 2 * beta**2 * ( betaDelta**2 - 2 * gamma**2 ) + gamma**2
     term2_den = betaDelta**2 - gamma**2
-    term2 = (term2_num / term2_den + gamma**2 / (betaDelta**2 - gamma**2)**2) * log_beta
+    term2 = (term2_num / term2_den - gamma**2 / (betaDelta**2 - gamma**2)**2) * log_beta
     
-    term3_part1 = 2 * betaDelta**2 - 0.5 * (betaDelta**2 * gamma**2) / (betaDelta**2 - gamma**2)
-    term3_part2 = (gamma**2 * betaDelta**2) / (betaDelta**2 - gamma**2)**2
-    term3_part3 = 1.5 * gamma**2 / (betaDelta**2 - gamma**2)
+    term3_part1 = 2 * betaDelta**2 + 0.5 * (betaDelta**2 * gamma**2) / (betaDelta**2 - gamma**2)
+    term3_part2 = -(gamma**2 * betaDelta**2) / (betaDelta**2 - gamma**2)**2
+    term3_part3 = -1.5 * gamma**2 / (betaDelta**2 - gamma**2)
     term3 = -(term3_part1 + term3_part2 + term3_part3) * logDelta
     
-    term4 = 5 - betaDelta**2 / (betaDelta**2 - gamma**2)
+    term4 = 3 + betaDelta**2 / (betaDelta**2 - gamma**2)
     
     return (2/9) * (Delta0 / mn) * h**2 * (term1 + term2 + term3 + term4)
 
@@ -448,7 +448,7 @@ def deltas(mpi, mp, mn, me, gV, gA, Enu, Ee, hc, GF, Vud, alpha, Zpi, Delta0, h,
     term1 = (2 * gV * delta_gV + 2 * gA * delta_gA) * (Ee / Enu)
     term2 = -(me**2 + Q2) / (4 * Enu**2) * (2 * gV * delta_gV - 2 * gA * delta_gA)
     term3 = np.sqrt(Q2) / Enu * gA * (2/9) * h**2 * Sigma
-    term4 = np.sqrt(Q2) / Enu * gA * (1/9) * np.sqrt(Q2) / mn * h**2 * (gamma**2 / (betaDelta**2 - gamma**2)) * (beta**2 * log_beta - logDelta)
+    term4 = np.sqrt(Q2) / Enu * gA * (1/9) * np.sqrt(Q2) / mn * h**2 * (-((gamma**2) / (betaDelta**2 - gamma**2)) * (beta**2 * log_beta - logDelta) + 2 * (2 + beta**2 * log_beta + Sigma / (2*gamma) - logDelta))
     
     # Combine with prefactor
     prefactor = 1e16 * hc**2 * GF**2 * Vud**2 * Zpi * alpha / np.pi
