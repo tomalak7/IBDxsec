@@ -435,12 +435,11 @@ def deltas(mpi, mp, mn, me, gV, gA, Enu, Ee, hc, GF, Vud, alpha, Zpi, Delta0, h,
     # Compute delta_gV (sum of LO, NLO, and extra term)
     delta_gV_LO = delta_gV_Delta_LO(mpi, h, Delta0, Q2)
     delta_gV_NLO = delta_gV_Delta_NLO(mpi, h, Delta0, Q2, mn)
-    delta_gV_extra = h**2 * Q2 / (mn * Delta0) * (1 / betaDelta**2) * (1 + (1 - betaDelta**2)/2 * logDelta)
     
-    delta_gV = (delta_gV_LO + delta_gV_NLO + delta_gV_extra) * gV
+    delta_gV = (delta_gV_LO + delta_gV_NLO) * gV
     
     # Compute delta_gA
-    delta_gA = h**2 * (5/27) * (g1 / gA) * Q2 / (mn * Delta0) * (1 / betaDelta**2) * (1 + (1 - betaDelta**2)/2 * logDelta) * gA - h**2 * (1/3) * Q2 / (mn * Delta0) * logDelta * gA
+    delta_gA = 0.
     
     # Compute Sigma
     Sigma = pion_Sigma(mpi, Delta0, Q2)
