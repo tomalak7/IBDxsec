@@ -52,7 +52,7 @@ Dependencies:
 - scipy.special.spence
 
 Author: Oleksandr Tomalak
-Date: 25-12-2026
+Date: 28-12-2026
 
 References:
 -----------
