@@ -447,7 +447,7 @@ def deltas(mpi, mp, mn, me, gV, gA, Enu, Ee, hc, GF, Vud, alpha, Zpi, Delta0, h,
     # Main expression
     term1 = (2 * gV * delta_gV + 2 * gA * delta_gA) * (Ee / Enu)
     term2 = -(me**2 + Q2) / (4 * Enu**2) * (2 * gV * delta_gV - 2 * gA * delta_gA)
-    term3 = np.sqrt(Q2) / Enu * gA * (2/9) * h**2 * Sigma
+    term3 = - np.sqrt(Q2) / Enu * gA * (2/9) * h**2 * Sigma
     term4 = np.sqrt(Q2) / Enu * gA * (1/9) * np.sqrt(Q2) / mn * h**2 * (-((gamma**2) / (betaDelta**2 - gamma**2)) * (beta**2 * log_beta - logDelta) + 2 * (2 + beta**2 * log_beta + Sigma / (2*gamma) - logDelta))
     
     # Combine with prefactor
