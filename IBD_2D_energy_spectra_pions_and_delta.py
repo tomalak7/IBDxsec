@@ -258,7 +258,7 @@ def pions(mpi, mp, mn, me, gV, gA, E_nu, E_e, hc, GF, Vud, alpha, Zpi, c4):
     
     factor2 = term_a + term_b + term_c
     
-    main_term = (factor1 - factor2) * mp / np.pi
+    main_term = (factor1 + factor2) * mp / np.pi
     
     prefactor = 1e16 * hc**2 * GF**2 * Vud**2 * Zpi * alpha / np.pi
     
