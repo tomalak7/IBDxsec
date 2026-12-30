@@ -249,7 +249,7 @@ def pions(mpi, mp, mn, me, gV, gA, E_nu, E_e, hc, GF, Vud, alpha, Zpi, c4):
     delta_gV = -(1/2) * (term1 + term2 + term3) * gV
     
     # Calculate the main expression
-    factor1 = (1 - E0/E_nu - (me**2 + Q2) / (4 * E_nu**2)) * 2 * gV * delta_gV
+    factor1 = (E_e/E_nu - (me**2 + Q2) / (4 * E_nu**2)) * 2 * gV * delta_gV
     
     term_a = np.pi * gA**2 * np.arcsin(1/beta) * (np.sqrt(Q2) / E_nu) * gA
     term_b = (2 + beta * np.log(np.abs((beta - 1) / (beta + 1)))) * (c4 + 1/(4 * mn) - 11/12 * gA**2/mn) * (Q2 / E_nu) * gA
@@ -1411,7 +1411,7 @@ def main():
     Delta0 = 0.293										# Delta-nucleon mass splitting (GeV)
     
 
-    result = resultLOphoton(mp, mn, me, gV, gA, rV2, rA2, muV, E_nu, E_e, E_gamma, hc, GF, Vud, alpha)
+    result = resultLOphoton(mp, mn, me, gV, gA, rV2, rA2, muV, E_nu, E_e, epsilon, hc, GF, Vud, alpha)
     print(f"Leading-order result with factorizable radiative corrections for evaluation from positron kinematics, with recoil, weak magnetism, and nucleon structure corrections: {result}")
     result = result3D(mp, mn, me, gV, gA, rV2, rA2, muV, E_nu, E_e, E_gamma, f, hc, GF, Vud, alpha)
     print(f"3D distribution: {result}")
