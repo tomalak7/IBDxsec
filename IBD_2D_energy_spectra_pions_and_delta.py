@@ -383,7 +383,7 @@ def delta_gV_Delta_NLO(mpi, h, Delta0, Q2, mn):
     
     return (2/9) * (Delta0 / mn) * h**2 * (term1 + term2 + term3 + term4)
 
-def deltas(mpi, mp, mn, me, gV, gA, Enu, Ee, hc, GF, Vud, alpha, Zpi, Delta0, h, g1):
+def deltas(mpi, mp, mn, me, gV, gA, Enu, Ee, hc, GF, Vud, alpha, Zpi, Delta0, h):
     """
     Compute the delta contribution to pion-induced QED radiative correction to IBD cross sections.
     Parameters
@@ -412,8 +412,6 @@ def deltas(mpi, mp, mn, me, gV, gA, Enu, Ee, hc, GF, Vud, alpha, Zpi, Delta0, h,
         Delta-nucleon mass splitting (GeV).
     h : float
         Delta-nucleon-pion coupling constant.
-    g1 : float
-        Axial-vector coupling constant of delta.
     Returns
     -------
     float
@@ -1430,7 +1428,7 @@ def main():
     print(f"Radiative correction to electromagnetic energy spectrum with phase-space integration in the static limit: {result}")
     result = pions(mpi, mp, mn, me, gV, gA, E_nu, E_e, hc, GF, Vud, alpha, Zpi, c4)
     print(f"Pion-induced QED contribution to cross sections: {result}")
-    result = deltas(mpi, mp, mn, me, gV, gA, E_nu, E_e, hc, GF, Vud, alpha, Zpi, Delta0, h, g1)
+    result = deltas(mpi, mp, mn, me, gV, gA, E_nu, E_e, hc, GF, Vud, alpha, Zpi, Delta0, h)
     print(f"Delta contribution to pion-induced QED corrections: {result:.6e}")
     result = result_LO(mp, mn, me, gV, gA, rV2, rA2, muV, E_nu, E_e, hc, GF, Vud)
     print(f"Leading-order result with recoil, weak magnetism, and nucleon structure corrections: {result}")
