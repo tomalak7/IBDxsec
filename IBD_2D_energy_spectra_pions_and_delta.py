@@ -52,7 +52,7 @@ Dependencies:
 - scipy.special.spence
 
 Author: Oleksandr Tomalak
-Date: 29-12-2026
+Date: 30-12-2026
 
 References:
 -----------
@@ -1411,7 +1411,7 @@ def main():
     Delta0 = 0.293										# Delta-nucleon mass splitting (GeV)
     
 
-    result = resultLOphoton(mp, mn, me, gV, gA, rV2, rA2, muV, E_nu, E_e, epsilon, hc, GF, Vud, alpha)
+    result = resultLOphoton(mp, mn, me, gV, gA, rV2, rA2, muV, E_nu, E_e, E_gamma, hc, GF, Vud, alpha)
     print(f"Leading-order result with factorizable radiative corrections for evaluation from positron kinematics, with recoil, weak magnetism, and nucleon structure corrections: {result}")
     result = result3D(mp, mn, me, gV, gA, rV2, rA2, muV, E_nu, E_e, E_gamma, f, hc, GF, Vud, alpha)
     print(f"3D distribution: {result}")
